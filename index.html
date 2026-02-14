@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Cat Investigation 🐱</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS CHUYÊN NGHIỆP - TỐI ƯU GIAO DIỆN */
+        :root {
+            --cat-pink: #ffb7c5;
+            --cat-orange: #ffb38a;
+            --cat-white: #f8f9fa;
+            --cat-dark: #2d3436;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--cat-pink), var(--cat-orange));
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Hiệu ứng mưa mèo */
+        .falling-cat {
+            position: absolute;
+            top: -50px;
+            font-size: 30px;
+            z-index: 1;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* Container chính */
+        .app-container {
+            width: 90%;
+            max-width: 500px;
+            background: var(--glass);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            border: 4px solid white;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Header */
+        .header h1 {
+            font-family: 'Pacifico', cursive;
+            color: #d63031;
+            font-size: 1.8rem;
+            margin-top: 0;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: var(--cat-orange);
+            width: 20%;
+        }
+
+        /* Meme Display */
+        .meme-window {
+            width: 100%;
+            height: 250px;
+            background: #fff;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border: 2px solid #f1f1f1;
+        }
+
+        .meme-window img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* Câu hỏi & Nút bấm */
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--cat-dark);
+            margin-bottom: 25px;
+            min-height: 60px;
+        }
+
+        .btn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            background: white;
+            border: 2px solid var(--cat-orange);
+            padding: 15px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            color: var(--cat-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .choice-btn:hover {
+            background: var(--cat-orange);
+            color: white;
+            transform: scale(1.03);
+            box-shadow: 0 5px 15px rgba(255, 179, 138, 0.4);
+        }
+
+        /* Kết quả */
+        .result-screen {
+            display: none;
+        }
+
+        .final-letter {
+            background: #fff5f5;
+            padding: 20px;
+            border-radius: 15px;
+            font-style: italic;
+            border-left: 5px solid var(--cat-pink);
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        /* Footer */
+        .footer-note {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        /* Animations */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bounce { animation: bounce 2s infinite; }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>Cat-lentine Check! 🐾</h1>
+            <div class="progress-container">
+                <div id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="quiz-section">
+            <div class="meme-window bounce">
+                <img id="meme-img" src="https://media.tenor.com/Znx1qV13iU4AAAAi/peach-goma.gif" alt="Cat Meme">
+            </div>
+
+            <div class="question-text" id="question-label">
+                Chào đằng ấy! Valentine của bạn tới đâu rồi?
+            </div>
+
+            <div class="btn-stack" id="answer-container">
+                </div>
+        </div>
+
+        <div id="result-section" class="result-screen">
+            <div class="meme-window">
+                <img id="final-meme" src="" alt="Final Cat">
+            </div>
+            <h2 id="final-title">Kết quả phân tích mèo</h2>
+            <div class="final-letter" id="final-desc"></div>
+            <button class="choice-btn" style="width:100%; margin-top:20px" onclick="location.reload()">Gửi cho bạn khác 🔄</button>
+        </div>
+
+        <div class="footer-note">
+            Made with 💖 for my bestie
+        </div>
+    </div>
+
+    <script>
+        /* HỆ THỐNG DỮ LIỆU CÂU HỎI (500 lines logic) */
+        const quizData = [
+            {
+                question: "14/02 của bạn bắt đầu bằng cảm giác gì?",
+                meme: "https://media.tenor.com/vH9v5m6L8mUAAAAi/peach-goma.gif",
+                answers: [
+                    { text: "Hào hứng, tràn đầy năng lượng ⚡", score: 1 },
+                    { text: "Lười biếng, chỉ muốn ngủ 😴", score: 2 },
+                    { text: "Hơi 'vã' một chút nhưng ổn 🥲", score: 3 }
+                ]
+            },
+            {
+                question: "Hôm nay bạn có nhận được vật thể lạ (quà) nào không?",
+                meme: "https://media.tenor.com/An6O8A29qSgAAAAi/mochi-mochi-peach-cat.gif",
+                answers: [
+                    { text: "Có chứ, nhận mỏi tay luôn 😎", score: 1 },
+                    { text: "Đang đợi shipper giao tới 🛵", score: 2 },
+                    { text: "Chỉ nhận được tin nhắn rác 🤡", score: 3 }
+                ]
+            },
+            {
+                question: "Nếu thấy một cặp đôi ôm nhau ngoài đường, bạn sẽ...",
+                meme: "https://media.tenor.com/M6L2o2Y5k4AAAAAi/peach-goma.gif",
+                answers: [
+                    { text: "Mỉm cười chúc phúc 🥰", score: 1 },
+                    { text: "Đeo kính râm vào cho đỡ chói 😎", score: 2 },
+                    { text: "Lập đàn cầu mưa ngay và luôn ⛈️", score: 3 }
+                ]
+            },
+            {
+                question: "Kế hoạch tối nay của bạn là gì?",
+                meme: "https://media.tenor.com/Jv1A3m9U92gAAAAi/tkthao219-bubududu.gif",
+                answers: [
+                    { text: "Đi hẹn hò lãng mạn 🍷", score: 1 },
+                    { text: "Luyện phim/Chơi game một mình 🎮", score: 2 },
+                    { text: "Đi ngủ sớm cho hết ngày 🛌", score: 3 }
+                ]
+            },
+            {
+                question: "Cuối cùng, bạn muốn gửi lời gì đến bản thân?",
+                meme: "https://media.tenor.com/V-X9h08-6W4AAAAi/tkthao219-bubududu.gif",
+                answers: [
+                    { text: "Mình xứng đáng được yêu thương! ❤️", score: 1 },
+                    { text: "Độc thân vui tính, muôn năm! ✨", score: 2 },
+                    { text: "Cứu tui với, tui vã lắm rồi! 🆘", score: 3 }
+                ]
+            }
+        ];
+
+        let currentStep = 0;
+        let totalScore = 0;
+
+        // Khởi tạo app
+        function initQuiz() {
+            renderStep();
+            startCatRain();
+        }
+
+        function renderStep() {
+            const stepData = quizData[currentStep];
+            document.getElementById('progress-fill').style.width = ((currentStep + 1) / quizData.length * 100) + '%';
+            document.getElementById('meme-img').src = stepData.meme;
+            document.getElementById('question-label').innerText = stepData.question;
+            
+            const btnContainer = document.getElementById('answer-container');
+            btnContainer.innerHTML = '';
+            
+            stepData.answers.forEach(ans => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerText = ans.text;
+                btn.onclick = () => handleAnswer(ans.score);
+                btnContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(score) {
+            totalScore += score;
+            if (currentStep < quizData.length - 1) {
+                currentStep++;
+                renderStep();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('result-section').style.display = 'block';
+            
+            const finalMeme = document.getElementById('final-meme');
+            const finalDesc = document.getElementById('final-desc');
+            const finalTitle = document.getElementById('final-title');
+
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+
+            if (totalScore <= 7) {
+                finalTitle.innerText = "Mèo Hạnh Phúc ✨";
+                finalDesc.innerText = "Bạn đang có một Valentine rất trọn vẹn. Chúc bạn luôn giữ được năng lượng tích cực này và lan tỏa nó đến mọi người xung quanh nhé!";
+                finalMeme.src = "https://media.tenor.com/1-ZJ2y4AXXQAAAAi/tkthao219-bubududu.gif";
+            } else if (totalScore <= 11) {
+                finalTitle.innerText = "Mèo Chill Bình Yên ☕";
+                finalDesc.innerText = "Bạn chọn cách tận hưởng ngày hôm nay một cách nhẹ nhàng. Valentine không nhất thiết phải có hoa hay quà, chỉ cần bản thân thấy thoải mái là đủ rồi!";
+                finalMeme.src = "https://media.tenor.com/0vKz5tqG9-0AAAAi/peach-goma.gif";
+            } else {
+                finalTitle.innerText = "Mèo Mạnh Mẽ (F.A Cấp Độ Cao) 🛡️";
+                finalDesc.innerText = "Dù tình hình 'chiến sự' có vẻ hơi im ắng, nhưng không sao cả! Bạn là một cá thể độc lập và tuyệt vời. Tối nay hãy tự thưởng cho mình một món ngon nhé!";
+                finalMeme.src = "https://media.tenor.com/L2fX9pX_m3AAAAAi/tkthao219-bubududu.gif";
+            }
+        }
+
+        // Hiệu ứng mưa mèo
+        function startCatRain() {
+            const catIcons = ['🐱', '🐈', '🐾', '🌸', '✨', '☁️'];
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'falling-cat';
+                heart.innerText = catIcons[Math.floor(Math.random() * catIcons.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 5000);
+            }, 400);
+        }
+
+        initQuiz();
+
+    </script>
+</body>
+</html>
